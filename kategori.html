@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kategori - Kelola Kategori Alat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .menu-transition {
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .btn-transition {
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-transition:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="bg-[#fff8fb] font-sans text-gray-700">
+
+    <!-- HEADER -->
+    <header class="bg-[#006994] text-white px-6 py-4 flex items-center justify-between shadow-md relative z-30">
+        <div class="flex items-center gap-3">
+            <button onclick="toggleSidebar()"
+                class="md:hidden text-white focus:outline-none p-1 rounded-lg border border-white/40">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold">Kelola Kategori</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex min-h-[calc(100vh-88px)] relative">
+
+        <!-- OVERLAY SIDEBAR -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()"
+            class="fixed inset-0 bg-black/50 z-10 hidden md:hidden">
+        </div>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar"
+            class="w-56 bg-white border-r border-gray-200 shadow-sm fixed md:static inset-y-0 left-0 z-20 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+
+            <nav class="py-4 mt-16 md:mt-0 font-medium">
+
+                <a href="Alat.html"
+                    class="block px-6 py-3 text-gray-700 hover:bg-pink-50 hover:text-[#d63384] menu-transition">
+                    ALAT
+                </a>
+
+                <a href="kategori.html"
+                    class="block px-6 py-3 bg-pink-100 text-[#d63384] border-l-4 border-[#d63384] font-bold">
+                    KATEGORI
+                </a>
+
+                <a href="peminjaman.html"
+                    class="block px-6 py-3 text-gray-700 hover:bg-pink-50 hover:text-[#d63384] menu-transition">
+                    PEMINJAMAN
+                </a>
+
+            </nav>
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 p-4 md:p-8 w-full overflow-x-hidden">
+
+            <section class="mb-5">
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-800">
+                    Kelola Kategori Alat
+                </h2>
+            </section>
+
+            <!-- TOMBOL TAMBAH -->
+            <button onclick="bukaTambahKategori()"
+                class="bg-[#ff69b4] hover:bg-[#d63384] text-white font-bold px-5 py-2.5 rounded-lg shadow-sm btn-transition mb-5 w-full sm:w-auto">
+                + Tambah Kategori
+            </button>
+
+            <!-- TABEL KATEGORI -->
+            <section class="bg-white rounded-xl shadow-md overflow-hidden mb-6">
+
+                <div class="bg-[#d63384] text-white px-5 py-4">
+                    <h3 class="text-lg font-bold">Semua Kategori</h3>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[750px]">
+
+                        <thead class="bg-pink-50">
+                            <tr>
+                                <th class="px-5 py-4 text-left font-bold">No</th>
+                                <th class="px-5 py-4 text-left font-bold">Nama Kategori</th>
+                                <th class="px-5 py-4 text-left font-bold">Deskripsi</th>
+                                <th class="px-5 py-4 text-left font-bold">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabelKategori">
+                            <tr>
+                                <td colspan="4" class="text-center py-8 text-gray-400">
+                                    Memuat data kategori...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL KATEGORI -->
+    <div id="modalKategori"
+        class="hidden fixed inset-0 bg-black/50 items-center justify-center p-4 z-50">
+
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+
+            <div class="bg-[#006994] text-white p-5">
+                <h2 id="judulModal" class="text-xl font-bold">
+                    Tambah Kategori
+                </h2>
+            </div>
+
+            <form id="formKategori" class="p-6">
+
+                <input type="hidden" id="idKategori">
+
+                <!-- NAMA KATEGORI -->
+                <div class="mb-4">
+                    <label class="block font-bold mb-2">
+                        Nama Kategori <span class="text-red-500">*</span>
+                    </label>
+
+                    <input type="text" id="namaKategori" required
+                        placeholder="Masukkan nama kategori"
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#d63384]">
+                </div>
+
+                <!-- DESKRIPSI -->
+                <div class="mb-6">
+                    <label class="block font-bold mb-2">
+                        Deskripsi
+                    </label>
+
+                    <textarea id="deskripsiKategori" rows="3"
+                        placeholder="Masukkan deskripsi kategori"
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#d63384] resize-none"></textarea>
+                </div>
+
+                <!-- TOMBOL -->
+                <div class="flex gap-3">
+
+                    <button type="submit"
+                        class="flex-1 bg-[#ff69b4] hover:bg-[#d63384] text-white py-2 rounded-lg font-bold transition">
+                        Simpan
+                    </button>
+
+                    <button type="button" onclick="tutupModal()"
+                        class="flex-1 bg-gray-300 hover:bg-gray-400 py-2 rounded-lg font-bold transition">
+                        Batal
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        
+        const API_URL = "http://localhost:3000/api";
+
+        const ENDPOINT_KATEGORI = `${API_URL}/kategori_alat`;
+
+        let kategori = [];
+
+        
+        const isLogin = localStorage.getItem("isLogin") === "true";
+        const isAdmin = localStorage.getItem("isAdmin") === "true";
+
+        if (!isLogin || !isAdmin) {
+            alert("Akses ditolak! Hanya admin yang dapat mengakses halaman ini.");
+            window.location.href = "index.html";
+        }
+
+    
+        async function requestAPI(url, options = {}) {
+            let response;
+            try {
+                response = await fetch(url, {
+                    ...options,
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(options.headers || {})
+                    }
+                });
+            } catch (networkErr) {
+                throw new Error(
+                    "Tidak dapat terhubung ke server. Pastikan backend berjalan di " +
+                    API_URL + " (" + networkErr.message + ")"
+                );
+            }
+
+            const text = await response.text();
+            let hasil = {};
+            try {
+                hasil = text ? JSON.parse(text) : {};
+            } catch {
+                hasil = { message: text };
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    hasil.message ||
+                    `Server mengembalikan status ${response.status}`
+                );
+            }
+
+            return hasil;
+        }
+
+        function ambilIdKategori(item) {
+            return item.id_kategori ?? item.id ?? item.idKategori;
+        }
+
+
+        async function tampilkanSemuaKategori() {
+            const tbody = document.getElementById("tabelKategori");
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center py-8 text-gray-400">
+                        Memuat data kategori...
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const hasil = await requestAPI(ENDPOINT_KATEGORI);
+
+                kategori = Array.isArray(hasil) ? hasil : (hasil.data ?? []);
+
+                tbody.innerHTML = "";
+
+                if (kategori.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center py-10 text-gray-500">
+                                Data kategori tidak ditemukan.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                kategori.forEach((item, index) => {
+                    const tr = document.createElement("tr");
+                    tr.className = "border-b hover:bg-pink-50 transition";
+
+                    const tdNo = document.createElement("td");
+                    tdNo.className = "px-5 py-4";
+                    tdNo.textContent = index + 1;
+
+                    const tdNama = document.createElement("td");
+                    tdNama.className = "px-5 py-4 font-semibold";
+                    tdNama.textContent = item.nama_kategori || "-";
+
+                    const tdDeskripsi = document.createElement("td");
+                    tdDeskripsi.className = "px-5 py-4 text-sm text-gray-600";
+                    tdDeskripsi.textContent = item.deskripsi || "-";
+
+                    const tdAksi = document.createElement("td");
+                    tdAksi.className = "px-5 py-4";
+
+                    const containerAksi = document.createElement("div");
+                    containerAksi.className = "flex gap-3";
+
+                    const tombolEdit = document.createElement("button");
+                    tombolEdit.textContent = "Edit";
+                    tombolEdit.className =
+                        "text-[#d63384] hover:underline font-semibold";
+                    tombolEdit.addEventListener("click", () =>
+                        editKategori(ambilIdKategori(item))
+                    );
+
+                    const tombolHapus = document.createElement("button");
+                    tombolHapus.textContent = "Hapus";
+                    tombolHapus.className =
+                        "text-red-500 hover:underline font-semibold";
+                    tombolHapus.addEventListener("click", () =>
+                        hapusKategori(ambilIdKategori(item))
+                    );
+
+                    containerAksi.appendChild(tombolEdit);
+                    containerAksi.appendChild(tombolHapus);
+                    tdAksi.appendChild(containerAksi);
+
+                    tr.appendChild(tdNo);
+                    tr.appendChild(tdNama);
+                    tr.appendChild(tdDeskripsi);
+                    tr.appendChild(tdAksi);
+
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                console.error("Gagal mengambil kategori:", error);
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center py-8 text-red-500">
+                            Gagal memuat kategori: ${error.message}
+                        </td>
+                    </tr>
+                `;
+                alert("Gagal memuat kategori: " + error.message);
+            }
+        }
+
+    
+        function bukaTambahKategori() {
+            document.getElementById("formKategori").reset();
+            document.getElementById("judulModal").textContent = "Tambah Kategori";
+            document.getElementById("idKategori").value = "";
+            document.getElementById("modalKategori").classList.remove("hidden");
+            document.getElementById("modalKategori").classList.add("flex");
+        }
+
+        // =====================================
+        // TUTUP MODAL
+        // =====================================
+        function tutupModal() {
+            document.getElementById("modalKategori").classList.add("hidden");
+            document.getElementById("modalKategori").classList.remove("flex");
+            document.getElementById("formKategori").reset();
+            document.getElementById("idKategori").value = "";
+        }
+
+    
+        document
+            .getElementById("formKategori")
+            .addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const id = document.getElementById("idKategori").value;
+                const nama_kategori = document
+                    .getElementById("namaKategori")
+                    .value.trim();
+                const deskripsiInput = document
+                    .getElementById("deskripsiKategori")
+                    .value.trim();
+                const deskripsi = deskripsiInput || "Deskripsi belum diisi";
+
+                if (!nama_kategori) {
+                    alert("Nama kategori wajib diisi.");
+                    return;
+                }
+
+                const dataKategori = { nama_kategori, deskripsi };
+
+                const tombolSubmit = e.submitter;
+                if (tombolSubmit) tombolSubmit.disabled = true;
+
+                try {
+                    if (id === "") {
+                        const hasil = await requestAPI(ENDPOINT_KATEGORI, {
+                            method: "POST",
+                            body: JSON.stringify(dataKategori)
+                        });
+                        alert(hasil.message || "Kategori berhasil ditambahkan!");
+                    } else {
+                        const hasil = await requestAPI(
+                            `${ENDPOINT_KATEGORI}/${id}`,
+                            {
+                                method: "PUT",
+                                body: JSON.stringify(dataKategori)
+                            }
+                        );
+                        alert(hasil.message || "Kategori berhasil diperbarui!");
+                    }
+
+                    tutupModal();
+                    await tampilkanSemuaKategori();
+                } catch (error) {
+                    console.error("Gagal menyimpan kategori:", error);
+                    alert("Gagal menyimpan kategori: " + error.message);
+                } finally {
+                    if (tombolSubmit) tombolSubmit.disabled = false;
+                }
+            });
+
+        
+        function editKategori(id) {
+            const item = kategori.find(
+                data => String(ambilIdKategori(data)) === String(id)
+            );
+
+            if (!item) {
+                alert("Data kategori tidak ditemukan!");
+                return;
+            }
+
+            document.getElementById("judulModal").textContent = "Edit Kategori";
+            document.getElementById("idKategori").value = ambilIdKategori(item);
+            document.getElementById("namaKategori").value =
+                item.nama_kategori || "";
+            document.getElementById("deskripsiKategori").value =
+                item.deskripsi || "";
+            document.getElementById("modalKategori").classList.remove("hidden");
+            document.getElementById("modalKategori").classList.add("flex");
+        }
+
+        async function hapusKategori(id) {
+            const item = kategori.find(
+                data => String(ambilIdKategori(data)) === String(id)
+            );
+
+            if (!item) {
+                alert("Data kategori tidak ditemukan!");
+                return;
+            }
+
+            const yakin = confirm(`Hapus kategori "${item.nama_kategori}"?`);
+            if (!yakin) {
+                return;
+            }
+
+            try {
+                const hasil = await requestAPI(`${ENDPOINT_KATEGORI}/${id}`, {
+                    method: "DELETE"
+                });
+
+                alert(hasil.message || "Kategori berhasil dihapus!");
+                await tampilkanSemuaKategori();
+            } catch (error) {
+                console.error("Gagal menghapus kategori:", error);
+                alert("Gagal menghapus kategori: " + error.message);
+            }
+        }
+
+
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("-translate-x-full");
+            document.getElementById("sidebarOverlay").classList.toggle("hidden");
+        }
+
+        
+        function logout() {
+            if (confirm("Apakah Anda yakin ingin logout?")) {
+                localStorage.removeItem("isLogin");
+                localStorage.removeItem("isAdmin");
+                alert("Anda telah logout.");
+                window.location.href = "index.html";
+            }
+        }
+
+        
+        if (isLogin && isAdmin) {
+            tampilkanSemuaKategori();
+        }
+    </script>
+
+</body>
+</html>

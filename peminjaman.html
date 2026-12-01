@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Peminjaman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .menu-transition {
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .btn-transition {
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-transition:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="bg-[#fff8fb] font-sans text-gray-700">
+
+    <header class="bg-[#006994] text-white px-6 py-4 flex items-center justify-between shadow-md relative z-30">
+        <div class="flex items-center gap-3">
+            <button onclick="toggleSidebar()"
+                class="md:hidden text-white focus:outline-none p-1 rounded-lg border border-white/40">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+            </button>
+
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold">Kelola Peminjaman</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex min-h-[calc(100vh-88px)] relative">
+
+        <div id="sidebarOverlay" onclick="toggleSidebar()"
+            class="fixed inset-0 bg-black/50 z-10 hidden md:hidden">
+        </div>
+
+        <aside id="sidebar"
+            class="w-56 bg-white border-r border-gray-200 shadow-sm fixed md:static inset-y-0 left-0 z-20 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+
+            <nav class="py-4 mt-16 md:mt-0 font-medium">
+                <a href="Alat.html"
+                    class="block px-6 py-3 text-gray-700 hover:bg-pink-50 hover:text-[#d63384] menu-transition">ALAT</a>
+
+                <a href="kategori.html"
+                    class="block px-6 py-3 text-gray-700 hover:bg-pink-50 hover:text-[#d63384] menu-transition">KATEGORI</a>
+
+                <a href="peminjaman.html"
+                    class="block px-6 py-3 bg-pink-100 text-[#d63384] border-l-4 border-[#d63384] font-bold">PEMINJAMAN</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-4 md:p-8 w-full overflow-x-hidden">
+
+            <section class="mb-5">
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-800">
+                    Data Peminjaman Alat
+                </h2>
+            </section>
+
+            <button onclick="bukaModalTambah()"
+                class="bg-[#ff69b4] hover:bg-[#d63384] text-white font-bold px-5 py-2.5 rounded-lg shadow-sm btn-transition mb-5 w-full sm:w-auto ">
+                + Tambah Peminjaman
+            </button>
+
+            <section class="bg-white rounded-xl shadow-md overflow-hidden">
+
+                <div class="bg-[#d63384] text-white px-5 py-4">
+                    <h3 class="text-lg font-bold">Daftar Peminjaman</h3>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[850px]">
+
+                        <thead class="bg-pink-50">
+                            <tr>
+                                <th class="px-5 py-4 text-left font-bold">Nama Alat</th>
+                                <th class="px-5 py-4 text-left font-bold">Nama Peminjam</th>
+                                <th class="px-5 py-4 text-left font-bold">Kelas</th>
+                                <th class="px-5 py-4 text-left font-bold">Tgl Pinjam</th>
+                                <th class="px-5 py-4 text-left font-bold">Tgl Kembali</th>
+                                <th class="px-5 py-4 text-left font-bold">Jumlah</th>
+                                <th class="px-5 py-4 text-left font-bold">Status</th>
+                                <th class="px-5 py-4 text-left font-bold">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabelPeminjaman" class="divide-y divide-gray-100"></tbody>
+
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL PEMINJAMAN -->
+
+    <div id="modalPeminjaman" class="hidden fixed inset-0 bg-black/50 overflow-y-auto z-50">
+
+        <div class="flex items-center justify-center min-h-full p-4">
+
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-md my-8 overflow-hidden">
+
+                <div class="bg-[#006994] text-white p-5">
+                    <h2 id="judulModal" class="text-xl font-bold">
+                        Tambah Peminjaman
+                    </h2>
+                </div>
+
+                <form id="formPeminjaman" class="p-6">
+
+                    <input type="hidden" id="indexPeminjaman" value="-1">
+
+                    <div class="mb-4">
+                  <label class="block font-bold mb-1">Nama Alat</label>
+                  <select id="idAlat" required
+                  class="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#d63384]">
+
+                  <option value=""> Pilih Nama Alat </option>
+                  </select>
+                  </div>
+
+                    <div class="mb-4">
+                        <label class="block font-bold mb-1">Nama Peminjam</label>
+                        <input type="text" id="namaPeminjam" required
+                            class="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#d63384]">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block font-bold mb-1">Kelas</label>
+                        <input type="text" id="kelasPeminjam" required
+                            class="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#d63384]">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block font-bold mb-1">Tanggal Pinjam</label>
+                        <input type="date" id="tglPinjam" required
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#d63384]">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block font-bold mb-1">Tanggal Kembali</label>
+                        <input type="date" id="tglKembali"
+                            class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#d63384]">
+
+                        <span class="text-xs text-gray-500">
+                            *Kosongkan jika belum dikembalikan
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block font-bold mb-1">Jumlah</label>
+                        <input type="number" id="jumlahPinjam" required min="1"
+                            class="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#d63384]">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block font-bold mb-1">Status</label>
+
+                        <select id="statusPinjam" required
+                            class="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-[#d63384]">
+
+                            <option value="Dipinjam">Dipinjam</option>
+                            <option value="Dikembalikan">Dikembalikan</option>
+                            <option value="Terlambat">Terlambat</option>
+
+                        </select>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button type="submit"
+                            class="flex-1 bg-[#ff69b4] text-white py-2 rounded-lg font-bold">
+                            Simpan
+                        </button>
+
+                        <button type="button" onclick="tutupModal()"
+                            class="flex-1 bg-gray-300 py-2 rounded-lg font-bold">
+                            Batal
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+
+        (function () {
+            const isLogin = localStorage.getItem('isLogin') === 'true';
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+
+            if (!isLogin || !isAdmin) {
+                alert('Akses ditolak! Hanya admin yang dapat mengakses halaman ini.');
+                window.location.href = 'index.html';
+                return;
+            }
+        })();
+
+
+        const API_URL = 'http://localhost:3000/api';
+
+        let peminjaman = [];
+
+let daftarAlat = [];
+
+// Mengambil ID alat
+function ambilIdAlat(alat) {
+    return alat.id_alat ?? alat.id ?? alat.idAlat;
+}
+
+// Mengambil nama alat
+function ambilNamaAlat(alat) {
+    return alat.nama_alat ?? alat.nama ?? alat.name;
+}
+
+// Mencari nama alat berdasarkan ID
+function cariNamaAlat(id) {
+    const alat = daftarAlat.find(
+        a => String(ambilIdAlat(a)) === String(id)
+    );
+
+    return alat ? ambilNamaAlat(alat) : "Alat tidak ditemukan";
+}
+
+// Mengambil data alat dari database
+async function loadDaftarAlat() {
+
+    const select = document.getElementById("idAlat");
+
+    try {
+        const res = await fetch(`${API_URL}/alat`);
+
+        if (!res.ok) {
+            throw new Error("Gagal mengambil data alat");
+        }
+
+        const hasil = await res.json();
+
+        
+daftarAlat = Array.isArray(hasil)
+    ? hasil
+    : (hasil.data ?? []);
+
+select.innerHTML =
+    '<option value="">-- Pilih Nama Alat --</option>';
+
+const namaAlatTerpilih = new Set();
+
+daftarAlat.forEach(alat => {
+
+    const id = ambilIdAlat(alat);
+    const nama = ambilNamaAlat(alat);
+
+    if (!nama || !id) return;
+
+    const namaNormal = nama.trim().toLowerCase();
+
+    // Jika nama sudah ada, jangan ditampilkan lagi
+    if (namaAlatTerpilih.has(namaNormal)) {
+        return;
+    }
+
+    namaAlatTerpilih.add(namaNormal);
+
+    const option = document.createElement("option");
+
+    option.value = id;
+    option.textContent = nama.trim();
+
+    select.appendChild(option);
+
+});
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        select.innerHTML =
+            '<option value="">Gagal memuat nama alat</option>';
+
+        alert("Data alat gagal dimuat!");
+    }
+}
+
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("-translate-x-full");
+            document.getElementById("sidebarOverlay").classList.toggle("hidden");
+        }
+
+
+        function formatTanggal(tanggal) {
+            if (!tanggal || tanggal === "-") {
+                return "-";
+            }
+
+            return String(tanggal).substring(0, 10).replace(/-/g, "/");
+        }
+
+
+
+        async function loadPeminjaman() {
+            try {
+                const res = await fetch(`${API_URL}/peminjaman`);
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                peminjaman = await res.json();
+
+                renderTabel();
+
+            } catch (err) {
+                console.error('Gagal load peminjaman:', err);
+                alert('Gagal mengambil data peminjaman dari server: ' + err.message);
+            }
+        }
+
+
+        function renderTabel() {
+
+            const tbody = document.getElementById("tabelPeminjaman");
+
+            tbody.innerHTML = "";
+
+            if (peminjaman.length === 0) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center py-8 text-gray-400">
+                            Belum ada data peminjaman.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            peminjaman.forEach((item, index) => {
+
+                let statusClass = "bg-gray-100 text-gray-700";
+
+                if (item.status === "Dipinjam") {
+                    statusClass = "bg-yellow-100 text-yellow-800";
+                }
+
+                if (item.status === "Dikembalikan") {
+                    statusClass = "bg-green-100 text-green-800";
+                }
+
+                if (item.status === "Terlambat") {
+                    statusClass = "bg-red-100 text-red-800";
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-pink-50/50">
+
+<td class="px-5 py-3">
+    ${item.nama_alat || cariNamaAlat(item.id_alat)}
+</td>
+                        <td class="px-5 py-3">${item.nama_peminjam}</td>
+
+                        <td class="px-5 py-3">${item.kelas}</td>
+
+                        <td class="px-5 py-3">${formatTanggal(item.tanggal_pinjam)}</td>
+
+                        <td class="px-5 py-3">${formatTanggal(item.tanggal_kembali)}</td>
+
+                        <td class="px-5 py-3 font-bold">${item.jumlah}</td>
+
+                        <td class="px-5 py-3">
+                            <span class="${statusClass} px-3 py-1 rounded-full text-xs font-semibold">
+                                ${item.status ?? '-'}
+                            </span>
+                        </td>
+
+                        <td class="px-5 py-3">
+
+                            <button onclick="bukaModalEdit(${index})"
+                                class="text-blue-500 font-semibold hover:underline mr-3">
+                                Edit
+                            </button>
+
+                            <button onclick="hapusPeminjaman(${item.id_peminjaman})"
+                                class="text-red-500 font-semibold hover:underline">
+                                Hapus
+                            </button>
+
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+
+        function bukaModalTambah() {
+
+            document.getElementById("judulModal").textContent = "Tambah Peminjaman";
+
+            document.getElementById("indexPeminjaman").value = "-1";
+
+            document.getElementById("formPeminjaman").reset();
+
+            document.getElementById("modalPeminjaman").classList.remove("hidden");
+
+            document.getElementById("modalPeminjaman").classList.add("flex");
+        }
+
+
+        function bukaModalEdit(index) {
+
+            const p = peminjaman[index];
+
+            if (!p) {
+                alert("Data peminjaman tidak ditemukan!");
+                return;
+            }
+
+            document.getElementById("judulModal").textContent = "Edit Peminjaman";
+
+            document.getElementById("indexPeminjaman").value = index;
+
+            document.getElementById("idAlat").value = p.id_alat;
+
+            document.getElementById("namaPeminjam").value = p.nama_peminjam;
+
+            document.getElementById("kelasPeminjam").value = p.kelas;
+
+            document.getElementById("tglPinjam").value =
+                p.tanggal_pinjam ? String(p.tanggal_pinjam).substring(0, 10) : '';
+
+            document.getElementById("tglKembali").value =
+                p.tanggal_kembali ? String(p.tanggal_kembali).substring(0, 10) : '';
+
+            document.getElementById("jumlahPinjam").value = p.jumlah;
+
+            document.getElementById("statusPinjam").value = p.status ?? 'Dipinjam';
+
+            document.getElementById("modalPeminjaman").classList.remove("hidden");
+
+            document.getElementById("modalPeminjaman").classList.add("flex");
+        }
+
+
+
+        function tutupModal() {
+
+            document.getElementById("modalPeminjaman").classList.add("hidden");
+
+            document.getElementById("modalPeminjaman").classList.remove("flex");
+
+            document.getElementById("formPeminjaman").reset();
+
+            document.getElementById("indexPeminjaman").value = "-1";
+        }
+
+
+
+        document.getElementById("formPeminjaman").addEventListener("submit", async function (e) {
+
+            e.preventDefault();
+
+            const index = parseInt(document.getElementById("indexPeminjaman").value);
+
+            const payload = {
+
+                id_alat: parseInt(document.getElementById("idAlat").value),
+
+                nama_peminjam: document.getElementById("namaPeminjam").value.trim(),
+
+                kelas: document.getElementById("kelasPeminjam").value.trim(),
+
+                tanggal_pinjam: document.getElementById("tglPinjam").value || null,
+
+                tanggal_kembali: document.getElementById("tglKembali").value || null,
+
+                jumlah: parseInt(document.getElementById("jumlahPinjam").value),
+
+                status: document.getElementById("statusPinjam").value
+
+            };
+
+            try {
+
+                let res;
+
+                if (index === -1) {
+
+                    res = await fetch(`${API_URL}/peminjaman`, {
+
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify(payload)
+
+                    });
+
+                } else {
+
+                    const id = peminjaman[index].id_peminjaman;
+
+                    res = await fetch(`${API_URL}/peminjaman/${id}`, {
+
+                        method: 'PUT',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify(payload)
+
+                    });
+                }
+
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.message || 'Gagal simpan');
+
+                alert(index === -1
+                    ? 'Data peminjaman berhasil ditambahkan!'
+                    : 'Data peminjaman berhasil diperbarui!');
+
+                tutupModal();
+
+                await loadPeminjaman();
+
+            } catch (err) {
+
+                console.error(err);
+
+                alert('Error: ' + err.message);
+            }
+
+        });
+
+
+        // HAPUS PEMINJAMAN
+
+        async function hapusPeminjaman(id) {
+
+            if (!confirm("Apakah Anda yakin ingin menghapus data peminjaman ini?")) return;
+
+            try {
+
+                const res = await fetch(`${API_URL}/peminjaman/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.message || 'Gagal hapus');
+
+                alert("Data peminjaman berhasil dihapus!");
+
+                await loadPeminjaman();
+
+            } catch (err) {
+
+                console.error(err);
+
+                alert('Error: ' + err.message);
+            }
+        }
+
+
+
+        function logout() {
+
+            if (confirm("Apakah Anda yakin ingin logout?")) {
+
+                localStorage.removeItem("isLogin");
+
+                localStorage.removeItem("isAdmin");
+
+                alert("Anda telah logout.");
+
+                window.location.href = "index.html";
+            }
+        }
+
+        async function mulaiHalaman() {
+         await loadDaftarAlat();
+       await loadPeminjaman();
+}
+
+       mulaiHalaman();
+
+    </script>
+
+</body>
+</html>
